@@ -5,92 +5,57 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import * as bcrypt from "bcrypt";
-import { Persona } from "../persona/persona.entity";
-import { PersonaRol } from "../persona-rol/persona-rol.entity";
-import { Rol } from "../rol/rol.entity";
+import { PrismaService } from "../prisma/prisma.service";
 import { LoginDto } from "./dto/login.dto";
-import { ApiTags, ApiOperation } from "@nestjs/swagger";
 
 @ApiTags("Auth")
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectRepository(Persona)
-    private personaRepository: Repository<Persona>,
-    @InjectRepository(PersonaRol)
-    private personaRolRepository: Repository<PersonaRol>,
-    @InjectRepository(Rol)
-    private rolRepository: Repository<Rol>,
+    private prisma: PrismaService,
     private jwtService: JwtService,
   ) {}
 
-  @ApiOperation({ summary: "Validar usuario y contraseña" })
+  @ApiOperation({ summary: "Validar usuario y contrasena" })
   async validateUser(email: string, password: string): Promise<any> {
     const normalizedEmail = email.trim().toLowerCase();
-    const persona = await this.personaRepository.findOne({
-      where: { email: normalizedEmail },
+    const usuario = await this.prisma.usuarios.findFirst({
+      where: { email: { equals: normalizedEmail, mode: "insensitive" } },
+      include: { personas: true, roles: true },
     });
 
-    if (!persona || !persona.password) {
+    if (!usuario?.hash_password || !usuario.activo) {
       return null;
     }
 
-    const match = await bcrypt.compare(password, persona.password);
+    const match = await bcrypt.compare(password, usuario.hash_password);
     if (!match) {
       return null;
     }
 
-    // Obtener roles
-    const personaRoles = await this.personaRolRepository.find({
-      where: { persona_id: persona.id },
-      relations: ["rol"],
-    });
-
-    const roles = personaRoles.map((pr) => this.normalizeRole(pr.rol.nombre));
-    const { password: _pw, ...result } = persona;
-    return { ...result, roles };
+    return this.toLegacyUser(usuario);
   }
 
-  private normalizeRole(role: string): string {
-    const roles: Record<string, string> = {
-      Administrador: "ADMIN",
-      Delegado: "DELEGADO",
-      Jugador: "JUGADOR",
-    };
-
-    return roles[role] || role.toUpperCase();
-  }
-
-  private toDatabaseRole(role?: string): string {
-    const roles: Record<string, string> = {
-      ADMIN: "Administrador",
-      ADMINISTRADOR: "Administrador",
-      DELEGADO: "Delegado",
-      JUGADOR: "Jugador",
-    };
-
-    return roles[role?.toUpperCase() || ""] || "Jugador";
-  }
-
-  @ApiOperation({ summary: "Iniciar sesión" })
+  @ApiOperation({ summary: "Iniciar sesion" })
   async login(loginDto: LoginDto) {
     const user = await this.validateUser(loginDto.email, loginDto.password);
 
     if (!user) {
-      throw new UnauthorizedException("Credenciales inválidas");
+      throw new UnauthorizedException("Credenciales invalidas");
     }
 
     const payload = {
       email: user.email,
       sub: user.id,
+      persona_id: user.persona_id,
       roles: user.roles,
     };
 
     const usuario = {
       id: user.id,
+      persona_id: user.persona_id,
       nombre: user.nombre,
       apellido: user.apellido,
       email: user.email,
@@ -105,11 +70,7 @@ export class AuthService {
   }
 
   @ApiOperation({ summary: "Registrar un nuevo usuario" })
-  async register(
-    personaData: Partial<Persona>,
-    password: string,
-    role?: string,
-  ): Promise<Persona> {
+  async register(personaData: any, password: string, role?: string): Promise<any> {
     const normalizedPersonaData = {
       ...personaData,
       nombre: personaData.nombre?.trim(),
@@ -123,48 +84,130 @@ export class AuthService {
       throw new BadRequestException("La contrasena es obligatoria");
     }
 
-    const existingPersona = await this.personaRepository.findOne({
-      where: [
-        { email: normalizedPersonaData.email },
-        { carnet: normalizedPersonaData.carnet },
-      ],
+    const carnetNumber = this.parseCarnet(normalizedPersonaData.carnet);
+    const existingUser = await this.prisma.usuarios.findFirst({
+      where: {
+        email: { equals: normalizedPersonaData.email, mode: "insensitive" },
+      },
+    });
+    const existingPersona = await this.prisma.personas.findFirst({
+      where: { ci: carnetNumber },
     });
 
-    if (existingPersona?.email === normalizedPersonaData.email) {
+    if (existingUser) {
       throw new ConflictException("El email ya esta registrado");
     }
 
-    if (existingPersona?.carnet === normalizedPersonaData.carnet) {
+    if (existingPersona) {
       throw new ConflictException("El carnet ya esta registrado");
+    }
+
+    const selectedRole = await this.findRole(role);
+    if (!selectedRole) {
+      throw new BadRequestException("No existe un rol compatible en la base de datos");
     }
 
     const hashedPassword = await bcrypt.hash(password.trim(), 10);
 
-    const persona = this.personaRepository.create({
-      ...normalizedPersonaData,
-      password: hashedPassword,
-    });
-
-    let savedPersona: Persona;
     try {
-      savedPersona = await this.personaRepository.save(persona);
+      const saved = await this.prisma.$transaction(async (tx) => {
+        const persona = await tx.personas.create({
+          data: {
+            nombres: normalizedPersonaData.nombre,
+            ape_paterno: normalizedPersonaData.apellido,
+            ape_materno: "",
+            fecha_nacimiento: new Date("2000-01-01T00:00:00.000Z"),
+            celular: normalizedPersonaData.celular,
+            ci: carnetNumber,
+          },
+        });
+
+        return tx.usuarios.create({
+          data: {
+            id_persona: persona.id_persona,
+            id_rol: selectedRole.id_rol,
+            email: normalizedPersonaData.email,
+            hash_password: hashedPassword,
+            activo: true,
+          },
+          include: { personas: true, roles: true },
+        });
+      });
+
+      return this.toLegacyUser(saved);
     } catch (error: any) {
-      if (error?.code === "23505") {
-        throw new ConflictException("El email o carnet ya esta registrado");
-      }
+      this.handleUniqueError(error);
       throw error;
     }
-    const selectedRole = await this.rolRepository.findOne({
-      where: { nombre: this.toDatabaseRole(role) },
+  }
+
+  private normalizeRole(role: string): string {
+    const roles: Record<string, string> = {
+      Administrador: "ADMIN",
+      Admin: "ADMIN",
+      Delegado: "DELEGADO",
+      Jugador: "JUGADOR",
+    };
+
+    return roles[role] || role.toUpperCase().replace(/\s+/g, "_");
+  }
+
+  private toDatabaseRole(role?: string): string {
+    const roles: Record<string, string> = {
+      ADMIN: "Administrador",
+      ADMINISTRADOR: "Administrador",
+      DELEGADO: "Delegado",
+      JUGADOR: "Jugador",
+    };
+
+    return roles[role?.toUpperCase() || ""] || "Jugador";
+  }
+
+  private async findRole(role?: string) {
+    const databaseRole = this.toDatabaseRole(role);
+    return this.prisma.roles.findFirst({
+      where: {
+        OR: [
+          { nombre_rol: { equals: databaseRole, mode: "insensitive" } },
+          { nombre_rol: { contains: databaseRole, mode: "insensitive" } },
+          { nombre_rol: { contains: role || "Jugador", mode: "insensitive" } },
+        ],
+      },
     });
+  }
 
-    if (selectedRole) {
-      await this.personaRolRepository.save({
-        persona_id: savedPersona.id,
-        rol_id: selectedRole.id,
-      });
+  private toLegacyUser(usuario: any) {
+    const persona = usuario.personas;
+    const roles = usuario.roles?.nombre_rol
+      ? [this.normalizeRole(usuario.roles.nombre_rol)]
+      : [];
+
+    return {
+      id: usuario.id_usuario,
+      persona_id: usuario.id_persona,
+      nombre: persona?.nombres,
+      apellido: [persona?.ape_paterno, persona?.ape_materno]
+        .filter(Boolean)
+        .join(" ")
+        .trim(),
+      carnet: persona?.ci ? String(persona.ci) : undefined,
+      email: usuario.email,
+      celular: persona?.celular,
+      roles,
+    };
+  }
+
+  private parseCarnet(carnet?: string): number {
+    const ci = Number.parseInt(carnet || "", 10);
+    if (!Number.isFinite(ci)) {
+      throw new BadRequestException("El carnet debe ser numerico para la base actual");
     }
+    return ci;
+  }
 
-    return savedPersona;
+  private handleUniqueError(error: any): void {
+    if (error?.code === "P2002" || error?.code === "23505") {
+      throw new ConflictException("El email o carnet ya esta registrado");
+    }
   }
 }

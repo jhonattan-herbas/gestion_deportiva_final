@@ -51,6 +51,7 @@ export class AuthController {
   getProfile(@Request() req: any) {
     return {
       id: req.user.id,
+      persona_id: req.user.persona_id,
       email: req.user.email,
       roles: req.user.roles,
     };

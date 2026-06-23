@@ -1,48 +1,60 @@
 import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { TorneoEquipo } from "./torneo-equipo.entity";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import { PrismaService } from "../prisma/prisma.service";
 import { CreateTorneoEquipoDto } from "./dto/create-torneo-equipo.dto";
-import { ApiTags, ApiOperation } from "@nestjs/swagger";
 
 @ApiTags("Torneo-Equipos")
 @Injectable()
 export class TorneoEquipoService {
-  constructor(
-    @InjectRepository(TorneoEquipo)
-    private torneoEquipoRepository: Repository<TorneoEquipo>,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
   @ApiOperation({ summary: "Agregar equipo a torneo" })
-  async create(
-    createTorneoEquipoDto: CreateTorneoEquipoDto,
-  ): Promise<TorneoEquipo> {
-    const torneoEquipo = this.torneoEquipoRepository.create(
-      createTorneoEquipoDto,
-    );
-    return await this.torneoEquipoRepository.save(torneoEquipo);
+  async create(createTorneoEquipoDto: CreateTorneoEquipoDto) {
+    const equipo = await this.prisma.equipos.update({
+      where: { id_equipo: createTorneoEquipoDto.equipo_id },
+      data: { id_torneo: createTorneoEquipoDto.torneo_id },
+      include: { torneos: true },
+    });
+    return this.toLegacyTorneoEquipo(equipo);
   }
 
   @ApiOperation({ summary: "Obtener todos los equipos por torneo" })
-  async findAll(): Promise<TorneoEquipo[]> {
-    return await this.torneoEquipoRepository.find({
-      relations: ["torneo", "equipo"],
+  async findAll() {
+    const equipos = await this.prisma.equipos.findMany({
+      include: { torneos: true },
+      orderBy: { id_equipo: "asc" },
     });
+    return equipos.map((equipo) => this.toLegacyTorneoEquipo(equipo));
   }
 
   @ApiOperation({ summary: "Obtener equipos de un torneo" })
-  async findByTorneo(torneoId: number): Promise<TorneoEquipo[]> {
-    return await this.torneoEquipoRepository.find({
-      where: { torneo_id: torneoId },
-      relations: ["equipo"],
+  async findByTorneo(torneoId: number) {
+    const equipos = await this.prisma.equipos.findMany({
+      where: { id_torneo: torneoId },
+      include: { torneos: true },
+      orderBy: { id_equipo: "asc" },
     });
+    return equipos.map((equipo) => this.toLegacyTorneoEquipo(equipo));
   }
 
   @ApiOperation({ summary: "Eliminar equipo de torneo" })
   async remove(torneoId: number, equipoId: number): Promise<void> {
-    await this.torneoEquipoRepository.delete({
-      torneo_id: torneoId,
-      equipo_id: equipoId,
+    await this.prisma.equipos.deleteMany({
+      where: { id_torneo: torneoId, id_equipo: equipoId },
     });
+  }
+
+  private toLegacyTorneoEquipo(equipo: any) {
+    return {
+      torneo_id: equipo.id_torneo,
+      equipo_id: equipo.id_equipo,
+      torneo: equipo.torneos
+        ? { id: equipo.torneos.id_torneo, nombre: equipo.torneos.nombre }
+        : undefined,
+      equipo: {
+        id: equipo.id_equipo,
+        nombre_equipo: equipo.nombre_equipo,
+      },
+    };
   }
 }

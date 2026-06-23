@@ -1,46 +1,67 @@
 import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { Carrera } from "./carrera.entity";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import { PrismaService } from "../prisma/prisma.service";
 import { CreateCarreraDto } from "./dto/create-carrera.dto";
 import { UpdateCarreraDto } from "./dto/update-carrera.dto";
-import { ApiTags, ApiOperation } from "@nestjs/swagger";
 
 @ApiTags("Carreras")
 @Injectable()
 export class CarreraService {
-  constructor(
-    @InjectRepository(Carrera)
-    private carreraRepository: Repository<Carrera>,
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
   @ApiOperation({ summary: "Crear una nueva carrera" })
-  async create(createCarreraDto: CreateCarreraDto): Promise<Carrera> {
-    const carrera = this.carreraRepository.create(createCarreraDto);
-    return await this.carreraRepository.save(carrera);
+  async create(createCarreraDto: CreateCarreraDto) {
+    const carrera = await this.prisma.carreras.create({
+      data: {
+        nombre: createCarreraDto.nombre,
+        activo: true,
+      },
+    });
+    return this.toLegacyCarrera(carrera);
   }
 
   @ApiOperation({ summary: "Obtener todas las carreras" })
-  async findAll(): Promise<Carrera[]> {
-    return await this.carreraRepository.find();
+  async findAll() {
+    const carreras = await this.prisma.carreras.findMany({
+      where: { activo: true },
+      orderBy: { id_carrera: "asc" },
+    });
+    return carreras.map((carrera) => this.toLegacyCarrera(carrera));
   }
 
   @ApiOperation({ summary: "Obtener una carrera por ID" })
-  async findOne(id: number): Promise<Carrera> {
-    return await this.carreraRepository.findOne({ where: { id } });
+  async findOne(id: number) {
+    const carrera = await this.prisma.carreras.findUnique({
+      where: { id_carrera: id },
+    });
+    return carrera ? this.toLegacyCarrera(carrera) : null;
   }
 
   @ApiOperation({ summary: "Actualizar una carrera" })
-  async update(
-    id: number,
-    updateCarreraDto: UpdateCarreraDto,
-  ): Promise<Carrera> {
-    await this.carreraRepository.update(id, updateCarreraDto);
-    return this.findOne(id);
+  async update(id: number, updateCarreraDto: UpdateCarreraDto) {
+    const carrera = await this.prisma.carreras.update({
+      where: { id_carrera: id },
+      data: {
+        ...(updateCarreraDto.nombre ? { nombre: updateCarreraDto.nombre } : {}),
+      },
+    });
+    return this.toLegacyCarrera(carrera);
   }
 
   @ApiOperation({ summary: "Eliminar una carrera" })
   async remove(id: number): Promise<void> {
-    await this.carreraRepository.delete(id);
+    await this.prisma.carreras.update({
+      where: { id_carrera: id },
+      data: { activo: false },
+    });
+  }
+
+  private toLegacyCarrera(carrera: any) {
+    return {
+      id: carrera.id_carrera,
+      nombre: carrera.nombre,
+      sigla: carrera.sigla,
+      activo: carrera.activo,
+    };
   }
 }

@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
-import { TypeOrmModule } from "@nestjs/typeorm";
 import { ConfigModule } from "@nestjs/config";
-import { join } from "path";
 
 // Módulos
 import { AuthModule } from "./auth/auth.module";
@@ -18,21 +16,12 @@ import { FixtureModule } from "./fixture/fixture.module";
 import { TorneoEquipoModule } from "./torneo-equipo/torneo-equipo.module";
 import { CanchaModule } from "./cancha/cancha.module";
 import { ReservaModule } from "./reserva/reserva.module";
+import { PrismaModule } from "./prisma/prisma.module";
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forRoot({
-      type: "postgres",
-      host: process.env.DB_HOST || "localhost",
-      port: parseInt(process.env.DB_PORT || "5433", 10),
-      username: process.env.DB_USER || "postgres",
-      password: process.env.DB_PASS || "admin",
-      database: process.env.DB_NAME || "gestionD",
-      entities: [join(__dirname, "**", "*.entity{.ts,.js}")],
-      synchronize: process.env.NODE_ENV !== "production",
-      logging: false,
-    }),
+    PrismaModule,
     AuthModule,
     CarreraModule,
     DisciplinaModule,
