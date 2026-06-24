@@ -42,10 +42,7 @@ export class CanchaService {
   }
 
   async remove(id: number) {
-    await this.prisma.espacios.update({
-      where: { id_espacio: id },
-      data: { activo: false },
-    });
+    await this.prisma.espacios.delete({ where: { id_espacio: id } });
   }
 
   private toLegacyCancha(espacio: any) {

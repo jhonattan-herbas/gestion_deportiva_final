@@ -26,8 +26,8 @@ export class CreatePersonaDto {
   @ApiProperty({ description: "Número de carnet" })
   @IsString()
   @IsNotEmpty()
-  @Matches(/^[A-Za-z0-9-]{5,20}$/, {
-    message: "El carnet debe tener entre 5 y 20 caracteres alfanumericos",
+  @Matches(/^[0-9]{5,10}$/, {
+    message: "El carnet debe tener entre 5 y 10 digitos",
   })
   carnet: string;
 

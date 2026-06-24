@@ -36,7 +36,9 @@ export class AuthController {
     const { password, rol, ...personaData } = registerData;
     const persona = await this.authService.register(personaData, password, rol);
     return {
-      id: persona.id,
+      id: persona.persona_id,
+      usuario_id: persona.id,
+      persona_id: persona.persona_id,
       nombre: persona.nombre,
       apellido: persona.apellido,
       email: persona.email,

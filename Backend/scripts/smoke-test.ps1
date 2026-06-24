@@ -14,22 +14,12 @@ function Invoke-JsonPost($Path, $Body) {
 
 Write-Host "Probando API en $BaseUrl"
 
-$login = Invoke-JsonPost "/auth/login" @{
-  email = "admin@ucb.edu.bo"
-  password = "admin123"
-}
-
-if (-not $login.access_token) {
-  throw "Login no devolvio access_token"
-}
-
-Write-Host "OK auth/login"
-
 $suffix = Get-Random
+$carnet = 100000 + (Get-Random -Maximum 899999)
 $registered = Invoke-JsonPost "/auth/register" @{
   nombre = "Smoke"
   apellido = "Test"
-  carnet = "77$suffix"
+  carnet = "$carnet"
   email = "smoke$suffix@ucb.edu.bo"
   celular = "70000000"
   password = "test123"
@@ -41,6 +31,12 @@ $registeredLogin = Invoke-JsonPost "/auth/login" @{
   email = $registered.email
   password = "test123"
 }
+
+if (-not $registeredLogin.access_token) {
+  throw "Login no devolvio access_token"
+}
+
+Write-Host "OK auth/login"
 
 if ($registeredLogin.usuario.roles -notcontains "JUGADOR") {
   throw "El usuario registrado no recibio rol JUGADOR"
@@ -75,7 +71,13 @@ $torneo = Invoke-JsonPost "/torneo" @{
 }
 
 $equipo = Invoke-JsonPost "/equipo" @{
-  nombre_equipo = "Equipo Smoke $suffix"
+  nombre_equipo = "Equipo Smoke Local $suffix"
+  carrera_id = 1
+  disciplina_id = 1
+}
+
+$equipoVisitante = Invoke-JsonPost "/equipo" @{
+  nombre_equipo = "Equipo Smoke Visitante $suffix"
   carrera_id = 1
   disciplina_id = 1
 }
@@ -84,6 +86,7 @@ $fixture = Invoke-JsonPost "/fixture" @{
   torneo_id = $torneo.id
   ronda = 1
   equipo_local_id = $equipo.id
+  equipo_visitante_id = $equipoVisitante.id
   fecha_hora = "2026-05-12T20:00:00"
   estadio = "Cancha Smoke"
 }
@@ -91,6 +94,7 @@ $fixture = Invoke-JsonPost "/fixture" @{
 Write-Host "OK torneo/equipo/fixture"
 
 Invoke-RestMethod -Uri "$BaseUrl/fixture/$($fixture.id)" -Method Delete | Out-Null
+Invoke-RestMethod -Uri "$BaseUrl/equipo/$($equipoVisitante.id)" -Method Delete | Out-Null
 Invoke-RestMethod -Uri "$BaseUrl/equipo/$($equipo.id)" -Method Delete | Out-Null
 Invoke-RestMethod -Uri "$BaseUrl/torneo/$($torneo.id)" -Method Delete | Out-Null
 Invoke-RestMethod -Uri "$BaseUrl/reserva/$($reserva.id)" -Method Delete | Out-Null

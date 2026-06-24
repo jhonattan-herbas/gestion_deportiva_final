@@ -144,8 +144,8 @@ export class PersonaService {
 
   private parseCarnet(carnet?: string): number {
     const ci = Number.parseInt(carnet || "", 10);
-    if (!Number.isFinite(ci)) {
-      throw new BadRequestException("El carnet debe ser numerico para la base actual");
+    if (!Number.isFinite(ci) || ci > 2147483647) {
+      throw new BadRequestException("El carnet debe ser numerico y menor o igual a 2147483647");
     }
     return ci;
   }
