@@ -49,7 +49,10 @@ const roundOptions = [
 
 const getRoundLabel = (round?: number | string) => {
   const value = Number(round);
-  return roundOptions.find((option) => option.value === value)?.label ?? `Ronda ${round || "-"}`;
+  return (
+    roundOptions.find((option) => option.value === value)?.label ??
+    `Ronda ${round || "-"}`
+  );
 };
 
 const getTournamentId = (partido: Partido) =>
@@ -123,7 +126,9 @@ const buildStandings = (partidos: Partido[]) => {
       (partido as any).equipo_local_id ?? partido.equipo_local?.id ?? "",
     );
     const visitanteId = String(
-      (partido as any).equipo_visitante_id ?? partido.equipo_visitante?.id ?? "",
+      (partido as any).equipo_visitante_id ??
+        partido.equipo_visitante?.id ??
+        "",
     );
 
     if (!localId || !visitanteId || !partido.resultado) return;
@@ -272,10 +277,18 @@ const exportFixturePdf = (partidos: Partido[]) => {
   printDocument.write(`
     <!doctype html>
     <html>
-      <head>
+          <head>
         <meta charset="utf-8" />
         <title>Fixture - Gestion Deportiva</title>
         <style>
+          :root {
+            --color-white: #FFFFFF;
+            --color-yellow: #FEC000;
+            --color-cyan: #009DCD;
+            --color-navy: #052845;
+            --color-gray: #8b8b8b;
+          }
+
           @page {
             size: A4 portrait;
             margin: 12mm;
@@ -287,9 +300,9 @@ const exportFixturePdf = (partidos: Partido[]) => {
 
           body {
             margin: 0;
-            color: #111827;
+            color: var(--color-navy);
             font-family: Arial, Helvetica, sans-serif;
-            background: #f8fafc;
+            background: var(--color-white);
           }
 
           .header {
@@ -298,8 +311,8 @@ const exportFixturePdf = (partidos: Partido[]) => {
             justify-content: space-between;
             gap: 18px;
             border-radius: 18px;
-            background: #0f172a;
-            color: #ffffff;
+            background: var(--color-navy);
+            color: var(--color-white);
             padding: 18px 22px;
             margin-bottom: 16px;
           }
@@ -315,13 +328,13 @@ const exportFixturePdf = (partidos: Partido[]) => {
             height: 70px;
             object-fit: contain;
             border-radius: 12px;
-            background: #ffffff;
+            background: var(--color-white);
             padding: 5px;
           }
 
           .eyebrow {
             margin: 0 0 4px;
-            color: #93c5fd;
+            color: var(--color-cyan);
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.08em;
@@ -334,7 +347,7 @@ const exportFixturePdf = (partidos: Partido[]) => {
           }
 
           .meta {
-            color: #cbd5e1;
+            color: var(--color-gray);
             font-size: 12px;
             text-align: right;
           }
@@ -344,23 +357,23 @@ const exportFixturePdf = (partidos: Partido[]) => {
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            border: 1px solid #dbeafe;
+            border: 1px solid rgba(0,157,205,0.12);
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--color-white);
             padding: 12px 16px;
             margin-bottom: 16px;
           }
 
           .intro p {
             margin: 0;
-            color: #475569;
+            color: var(--color-gray);
             font-size: 13px;
           }
 
           .count {
             border-radius: 999px;
-            background: #dbeafe;
-            color: #1e3a8a;
+            background: rgba(0,157,205,0.12);
+            color: var(--color-navy);
             font-size: 12px;
             font-weight: 700;
             padding: 8px 12px;
@@ -369,22 +382,22 @@ const exportFixturePdf = (partidos: Partido[]) => {
 
           .tournament {
             break-inside: avoid;
-            border: 1px solid #d1d5db;
+            border: 1px solid rgba(0,0,0,0.06);
             border-radius: 18px;
-            background: #ffffff;
+            background: var(--color-white);
             overflow: hidden;
             margin-bottom: 18px;
           }
 
           .tournament-title {
-            background: linear-gradient(135deg, #1d4ed8, #0f766e);
-            color: #ffffff;
+            background: linear-gradient(135deg, var(--color-cyan), var(--color-navy));
+            color: var(--color-white);
             padding: 16px 20px;
           }
 
           .tournament-title span {
             display: block;
-            color: #bfdbfe;
+            color: rgba(255,255,255,0.85);
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.1em;
@@ -402,7 +415,7 @@ const exportFixturePdf = (partidos: Partido[]) => {
 
           .date-block h3 {
             margin: 0 0 10px;
-            color: #334155;
+            color: var(--color-gray);
             font-size: 14px;
             font-weight: 700;
             text-transform: uppercase;
@@ -419,16 +432,16 @@ const exportFixturePdf = (partidos: Partido[]) => {
             grid-template-columns: 96px 1fr 170px;
             align-items: center;
             gap: 12px;
-            border: 1px solid #e5e7eb;
+            border: 1px solid rgba(0,0,0,0.06);
             border-radius: 14px;
-            background: #f8fafc;
+            background: var(--color-white);
             padding: 12px;
           }
 
           .match-time {
             border-radius: 12px;
-            background: #111827;
-            color: #ffffff;
+            background: var(--color-navy);
+            color: var(--color-white);
             font-size: 19px;
             font-weight: 800;
             padding: 12px 8px;
@@ -448,8 +461,8 @@ const exportFixturePdf = (partidos: Partido[]) => {
             grid-column: 1 / -1;
             justify-self: center;
             border-radius: 999px;
-            background: #dbeafe;
-            color: #1e3a8a;
+            background: rgba(0,157,205,0.12);
+            color: var(--color-navy);
             font-size: 10px;
             font-weight: 800;
             letter-spacing: 0.08em;
@@ -458,20 +471,20 @@ const exportFixturePdf = (partidos: Partido[]) => {
           }
 
           .match-teams span {
-            color: #64748b;
+            color: var(--color-gray);
             font-size: 12px;
             font-weight: 800;
             text-transform: uppercase;
           }
 
           .match-court {
-            border-left: 1px solid #d1d5db;
+            border-left: 1px solid rgba(0,0,0,0.06);
             padding-left: 12px;
           }
 
           .match-court span {
             display: block;
-            color: #64748b;
+            color: var(--color-gray);
             font-size: 10px;
             font-weight: 800;
             letter-spacing: 0.08em;
@@ -481,24 +494,24 @@ const exportFixturePdf = (partidos: Partido[]) => {
           .match-court strong {
             display: block;
             margin-top: 4px;
-            color: #0f172a;
+            color: var(--color-navy);
             font-size: 13px;
           }
 
           .empty {
-            border: 1px dashed #cbd5e1;
+            border: 1px dashed var(--color-gray);
             border-radius: 14px;
-            background: #ffffff;
-            color: #64748b;
+            background: var(--color-white);
+            color: var(--color-gray);
             padding: 24px;
             text-align: center;
           }
 
           .footer {
             margin-top: 18px;
-            border-top: 1px solid #e5e7eb;
+            border-top: 1px solid rgba(0,0,0,0.06);
             padding-top: 10px;
-            color: #6b7280;
+            color: var(--color-gray);
             font-size: 11px;
           }
         </style>
@@ -550,12 +563,7 @@ const exportFixturePdf = (partidos: Partido[]) => {
 };
 
 const MatchResultsList: React.FC = () => {
-  const {
-    partidos,
-    isLoading,
-    obtenerPartidos,
-    registrarResultado,
-  } =
+  const { partidos, isLoading, obtenerPartidos, registrarResultado } =
     useTournamentStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState<Partido | null>(null);
@@ -708,8 +716,7 @@ export const FixtureList: React.FC = () => {
     crearPartido,
     actualizarPartido,
     eliminarPartido,
-  } =
-    useTournamentStore();
+  } = useTournamentStore();
   const [isFixtureModalOpen, setIsFixtureModalOpen] = useState(false);
   const [editingFixture, setEditingFixture] = useState<Partido | null>(null);
   const [selectedTournamentId, setSelectedTournamentId] = useState("all");
@@ -1070,9 +1077,7 @@ export const FixtureList: React.FC = () => {
                   </div>
                 </div>
                 <div className="mt-4 rounded bg-white p-3 text-sm">
-                  <p className="font-semibold text-gray-700">
-                    Proximo partido
-                  </p>
+                  <p className="font-semibold text-gray-700">Proximo partido</p>
                   <p className="mt-1 text-gray-600">
                     {row.upcoming
                       ? `${formatFixtureDate(row.upcoming.fecha)} - ${
@@ -1155,13 +1160,17 @@ const FixtureModal: React.FC<FixtureModalProps> = ({
   useEffect(() => {
     if (partido) {
       setFormData({
-        torneo_id: String((partido as any).torneo_id ?? partido.torneo?.id ?? ""),
+        torneo_id: String(
+          (partido as any).torneo_id ?? partido.torneo?.id ?? "",
+        ),
         ronda: String((partido as any).ronda ?? "1"),
         equipo_local_id: String(
           (partido as any).equipo_local_id ?? partido.equipo_local?.id ?? "",
         ),
         equipo_visitante_id: String(
-          (partido as any).equipo_visitante_id ?? partido.equipo_visitante?.id ?? "",
+          (partido as any).equipo_visitante_id ??
+            partido.equipo_visitante?.id ??
+            "",
         ),
         fecha: partido.fecha ?? "",
         hora: partido.hora ?? "",
@@ -1207,7 +1216,9 @@ const FixtureModal: React.FC<FixtureModalProps> = ({
         <Select
           label="Torneo"
           value={formData.torneo_id}
-          onChange={(e) => setFormData({ ...formData, torneo_id: e.target.value })}
+          onChange={(e) =>
+            setFormData({ ...formData, torneo_id: e.target.value })
+          }
           options={torneos.map((torneo) => ({
             value: torneo.id,
             label: torneo.nombre,
@@ -1255,7 +1266,9 @@ const FixtureModal: React.FC<FixtureModalProps> = ({
             label="Fecha"
             type="date"
             value={formData.fecha}
-            onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, fecha: e.target.value })
+            }
             required
           />
           <Input
@@ -1268,7 +1281,9 @@ const FixtureModal: React.FC<FixtureModalProps> = ({
         <Select
           label="Disciplina"
           value={formData.estadio}
-          onChange={(e) => setFormData({ ...formData, estadio: e.target.value })}
+          onChange={(e) =>
+            setFormData({ ...formData, estadio: e.target.value })
+          }
           options={disciplinas.map((disciplina) => ({
             value: disciplina.nombre,
             label: disciplina.nombre,

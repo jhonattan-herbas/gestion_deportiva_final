@@ -2,6 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Variables de color del proyecto */
+:root {
+  --color-white: #ffffff;
+  --color-yellow: #fec000;
+  --color-cyan: #009dcd;
+  --color-navy: #052845;
+  --color-gray: #8b8b8b;
+}
+
+/* Utility overrides: map common Tailwind-like classes to project palette */
+.text-gray-900,
+.text-slate-900,
+.text-gray-950 {
+  color: var(--color-navy) !important;
+}
+
+.text-gray-600,
+.text-gray-500,
+.text-gray-400,
+.text-slate-700 {
+  color: var(--color-gray) !important;
+}
+
+.bg-white,
+.bg-gray-50,
+.bg-slate-50,
+.bg-gray-100 {
+  background: var(--color-white) !important;
+}
+
+.bg-gray-950 {
+  background: var(--color-navy) !important;
+  color: var(--color-white) !important;
+}
+
+.border-gray-200,
+.border-slate-200 {
+  border-color: rgba(0,0,0,0.06) !important;
+}
+
+.bg-slate-100 {
+  background: rgba(0,157,205,0.03) !important;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -14,8 +58,8 @@ html {
 
 body {
   font-family: "Inter", system-ui, sans-serif;
-  background-color: #f9fafb;
-  color: #1f2937;
+  background-color: var(--color-white);
+  color: var(--color-navy);
 }
 
 /* Custom scrollbar */
@@ -25,16 +69,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: rgba(0,157,205,0.04);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--color-gray);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(0,157,205,0.18);
 }
 
 /* Loading spinner */
@@ -99,17 +143,17 @@ img {
 
 .reservation-calendar .react-calendar__navigation button {
   border-radius: 8px;
-  color: #111827;
+  color: var(--color-navy);
   font-weight: 700;
 }
 
 .reservation-calendar .react-calendar__navigation button:enabled:hover,
 .reservation-calendar .react-calendar__navigation button:enabled:focus {
-  background: #eef2ff;
+  background: rgba(0,157,205,0.08);
 }
 
 .reservation-calendar .react-calendar__month-view__weekdays {
-  color: #6b7280;
+  color: var(--color-gray);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -122,20 +166,20 @@ img {
 .reservation-calendar .react-calendar__tile {
   min-height: 72px;
   border-radius: 8px;
-  color: #374151;
+  color: var(--color-navy);
 }
 
 .reservation-calendar .react-calendar__tile:enabled:hover,
 .reservation-calendar .react-calendar__tile:enabled:focus {
-  background: #eef2ff;
+  background: rgba(0,157,205,0.06);
 }
 
 .reservation-calendar .react-calendar__tile--now {
-  background: #fef3c7;
+  background: var(--color-yellow);
 }
 
 .reservation-calendar .react-calendar__tile--active,
 .reservation-calendar__selected {
-  background: #2563eb !important;
-  color: #ffffff !important;
+  background: var(--color-cyan) !important;
+  color: var(--color-white) !important;
 }

@@ -40,7 +40,10 @@ const LoginForm: React.FC = () => {
           <div className="absolute inset-x-10 top-28 h-px bg-white/20" />
           <div className="absolute bottom-16 left-10 right-10 grid grid-cols-6 gap-3 opacity-25">
             {Array.from({ length: 36 }).map((_, index) => (
-              <div key={index} className="h-16 rounded border border-white/40" />
+              <div
+                key={index}
+                className="h-16 rounded border border-white/40"
+              />
             ))}
           </div>
 
