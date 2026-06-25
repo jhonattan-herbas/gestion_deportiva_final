@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { AuthModule } from "./auth/auth.module";
 
 // Módulos
-import { AuthModule } from "./auth/auth.module";
 import { CarreraModule } from "./carrera/carrera.module";
 import { DisciplinaModule } from "./disciplina/disciplina.module";
 import { PersonaModule } from "./persona/persona.module";

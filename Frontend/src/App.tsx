@@ -5,8 +5,8 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
-import { useAuthStore } from "@store/authStore";
 import { UserRole } from "@types";
+import { useAuthStore } from "@store/authStore";
 import { ProtectedRoute } from "@components/auth";
 import {
   LoginPage,

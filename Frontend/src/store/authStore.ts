@@ -2,6 +2,14 @@ import { create } from "zustand";
 import { Usuario, UserRole } from "@types";
 import { authService } from "@services/authService";
 
+const createPreviewUser = (roles: UserRole[]): Usuario => ({
+  id: 1,
+  nombre: "Vista",
+  apellido: roles.includes(UserRole.ADMIN) ? "Admin" : "Temporal",
+  email: "preview@gestion-deportiva.local",
+  roles,
+});
+
 interface AuthState {
   usuario: Usuario | null;
   isAuthenticated: boolean;
@@ -12,6 +20,7 @@ interface AuthState {
   checkAuth: () => void;
   setError: (error: string | null) => void;
   hasRole: (rol: UserRole | UserRole[]) => boolean;
+  enterPreview: (roles: UserRole[]) => void;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -34,7 +43,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
     } catch (error: any) {
       const errorMessage =
-        error.response?.data?.message || "Error al iniciar sesión";
+        error.response?.data?.message || "Error al iniciar sesion";
       set({
         error: errorMessage,
         isLoading: false,
@@ -76,5 +85,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     const rolesArray = Array.isArray(roles) ? roles : [roles];
     return rolesArray.some((role) => usuario.roles.includes(role));
+  },
+
+  enterPreview: (roles) => {
+    set({
+      usuario: createPreviewUser(roles),
+      isAuthenticated: true,
+      isLoading: false,
+      error: null,
+    });
   },
 }));

@@ -1,179 +1,161 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { CalendarDays, ShieldCheck, Users } from "lucide-react";
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  BarChart3,
+  Calendar,
+  CalendarDays,
+  Settings,
+  ShieldCheck,
+  Trophy,
+  UserCog,
+  Users,
+} from "lucide-react";
 import { useAuthStore } from "@store/authStore";
-import { Button, Input, Alert } from "@components/common";
+import { UserRole } from "@types";
 import logoSrc from "../images/Logo color - azul (1).png";
+
+const previewLinks = [
+  {
+    label: "Panel principal",
+    path: "/dashboard",
+    icon: BarChart3,
+    roles: [UserRole.ADMIN, UserRole.DELEGADO, UserRole.ENTRENADOR],
+  },
+  {
+    label: "Equipos",
+    path: "/equipos",
+    icon: Users,
+    roles: [UserRole.ADMIN, UserRole.DELEGADO],
+  },
+  {
+    label: "Jugadores",
+    path: "/jugadores",
+    icon: Users,
+    roles: [UserRole.ADMIN, UserRole.DELEGADO],
+  },
+  {
+    label: "Reservas",
+    path: "/reservas",
+    icon: Calendar,
+    roles: [UserRole.ADMIN, UserRole.DELEGADO],
+  },
+  {
+    label: "Torneos",
+    path: "/torneos",
+    icon: Trophy,
+    roles: [UserRole.ADMIN, UserRole.DELEGADO],
+  },
+  {
+    label: "Fixture",
+    path: "/fixture",
+    icon: CalendarDays,
+    roles: [UserRole.ADMIN, UserRole.DELEGADO],
+  },
+  {
+    label: "Resultados",
+    path: "/resultados",
+    icon: BarChart3,
+    roles: [UserRole.ADMIN, UserRole.DELEGADO],
+  },
+  {
+    label: "Disciplinas",
+    path: "/disciplinas",
+    icon: ShieldCheck,
+    roles: [UserRole.ADMIN],
+  },
+  {
+    label: "Administracion",
+    path: "/admin",
+    icon: UserCog,
+    roles: [UserRole.ADMIN],
+  },
+  {
+    label: "Configuracion",
+    path: "/settings",
+    icon: Settings,
+    roles: [UserRole.ADMIN],
+  },
+];
 
 const LoginForm: React.FC = () => {
   const navigate = useNavigate();
-  const { login, error, isLoading } = useAuthStore();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [localError, setLocalError] = useState<string | null>(null);
+  const { enterPreview } = useAuthStore();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLocalError(null);
-    const normalizedEmail = email.trim().toLowerCase();
-    const normalizedPassword = password.trim();
-
-    if (!normalizedEmail || !normalizedPassword) {
-      setLocalError("Por favor completa todos los campos");
-      return;
-    }
-
-    try {
-      setEmail(normalizedEmail);
-      setPassword(normalizedPassword);
-      await login(normalizedEmail, normalizedPassword);
-      navigate("/dashboard");
-    } catch (err: any) {
-      setLocalError(err.response?.data?.message || "Error al iniciar sesión");
-    }
+  const openPreview = (path: string, roles: UserRole[]) => {
+    enterPreview(roles);
+    navigate(path);
   };
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
-      <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="relative hidden overflow-hidden bg-[linear-gradient(135deg,#0f172a_0%,#075985_54%,#047857_100%)] p-10 lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute inset-x-10 top-28 h-px bg-white/20" />
-          <div className="absolute bottom-16 left-10 right-10 grid grid-cols-6 gap-3 opacity-25">
-            {Array.from({ length: 36 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-16 rounded border border-white/40"
-              />
-            ))}
-          </div>
-
-          <div className="relative z-10 flex items-center gap-3">
-            <img
-              src={logoSrc}
-              alt="Gestión Deportiva"
-              className="h-14 w-14 rounded-lg bg-white object-contain p-1 shadow-lg"
-            />
-            <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-primary-100">
-                Universidad
-              </p>
-              <h1 className="text-2xl font-bold">Gestión Deportiva</h1>
-            </div>
-          </div>
-
-          <div className="relative z-10 max-w-xl">
-            <p className="text-sm font-bold uppercase tracking-wide text-emerald-100">
-              Torneos y reservas
-            </p>
-            <h2 className="mt-4 text-5xl font-bold leading-tight">
-              Administra tus torneos y reservas.
-            </h2>
-            <div className="mt-8 grid grid-cols-3 gap-3">
-              {[
-                { icon: Users, label: "Equipos" },
-                { icon: CalendarDays, label: "Reservas" },
-                { icon: ShieldCheck, label: "Roles" },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.label}
-                    className="rounded-lg border border-white/20 bg-white/10 p-4 backdrop-blur"
-                  >
-                    <Icon size={22} />
-                    <p className="mt-3 text-sm font-semibold">{item.label}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        <section className="flex items-center justify-center bg-slate-50 p-4 text-gray-900 sm:p-8">
-          <div className="w-full max-w-md">
-            <div className="mb-8 flex items-center gap-3 lg:hidden">
+    <div className="min-h-screen bg-white text-gray-900">
+      <div className="mx-auto flex min-h-screen w-full max-w-5xl items-center px-4 py-10">
+        <div className="w-full overflow-hidden rounded-lg border border-primary-100 bg-white shadow-xl">
+          <div className="h-3 bg-[linear-gradient(90deg,var(--color-navy)_0%,var(--color-navy)_34%,var(--color-cyan)_34%,var(--color-cyan)_68%,var(--color-yellow)_68%,var(--color-yellow)_100%)]" />
+          <div className="p-6 sm:p-8">
+          <div className="mb-8 flex flex-col gap-4 rounded-lg bg-[var(--color-navy)] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
               <img
                 src={logoSrc}
-                alt="Gestión Deportiva"
-                className="h-12 w-12 rounded-lg object-contain"
+                alt="Gestion Deportiva"
+                className="h-14 w-14 rounded-lg bg-white object-contain p-1"
               />
               <div>
-                <h1 className="text-xl font-bold">Gestión Deportiva</h1>
-                <p className="text-sm text-gray-500">Panel universitario</p>
+                <p className="text-sm font-bold uppercase tracking-wide text-accent-500">
+                  Acceso temporal
+                </p>
+                <h1 className="text-2xl font-bold text-white">
+                  Gestion Deportiva
+                </h1>
               </div>
             </div>
-
-            <div className="rounded-lg border border-gray-200 bg-white p-8 shadow-xl">
-              <div className="mb-8">
-                <p className="text-sm font-bold uppercase tracking-wide text-primary-700">
-                  Acceso al sistema
-                </p>
-                <h2 className="mt-2 text-3xl font-bold text-gray-950">
-                  Iniciar sesión
-                </h2>
-                <p className="mt-2 text-gray-600">
-                  Ingresa con tu cuenta institucional para continuar.
-                </p>
-              </div>
-
-              {(localError || error) && (
-                <Alert
-                  type="error"
-                  message={localError || error || ""}
-                  onClose={() => setLocalError(null)}
-                  closable
-                />
-              )}
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <Input
-                  label="Email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="tu@email.com"
-                  fullWidth
-                  required
-                />
-
-                <Input
-                  label="Contraseña"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="********"
-                  fullWidth
-                  required
-                />
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  fullWidth
-                  size="lg"
-                  isLoading={isLoading}
-                >
-                  Entrar al panel
-                </Button>
-              </form>
-
-              <div className="mt-6 border-t border-gray-200 pt-6 text-center">
-                <p className="text-gray-600">
-                  ¿No tienes cuenta?{" "}
-                  <Link
-                    to="/register"
-                    className="font-semibold text-primary-700 hover:text-primary-800"
-                  >
-                    Regístrate aquí
-                  </Link>
-                </p>
-                <p className="mt-4 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-500">
-                  Demo: usa credenciales de prueba del backend.
-                </p>
-              </div>
-            </div>
+            <span className="rounded-lg bg-accent-500 px-4 py-2 text-sm font-semibold text-gray-950">
+              Pendiente de login externo
+            </span>
           </div>
-        </section>
+
+          <div className="mb-6">
+            <h2 className="text-3xl font-bold text-gray-950">
+              Elegi una vista para revisar
+            </h2>
+            <p className="mt-2 max-w-2xl text-gray-600">
+              Estos botones son temporales para navegar las pantallas mientras
+              se vincula el login externo del proyecto.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {previewLinks.map((item, index) => {
+              const Icon = item.icon;
+              const tone =
+                index % 3 === 0
+                  ? "border-primary-600 bg-primary-50 text-primary-700"
+                  : index % 3 === 1
+                    ? "border-accent-500 bg-accent-50 text-gray-950"
+                    : "border-gray-200 bg-white text-gray-950";
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  onClick={() => openPreview(item.path, item.roles)}
+                  className={`flex min-h-20 items-center gap-3 rounded-lg border p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${tone}`}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-navy)] text-white">
+                    <Icon size={20} />
+                  </span>
+                  <span>
+                    <span className="block font-bold text-gray-950">
+                      {item.label}
+                    </span>
+                    <span className="text-sm text-gray-500">
+                      Vista con rol {item.roles[0]}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          </div>
+        </div>
       </div>
     </div>
   );

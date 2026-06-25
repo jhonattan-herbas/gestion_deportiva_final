@@ -1,10 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { setupSwagger } from './docs/swagger.config';
 
 async function bootstrap() {
-  const port = Number(process.env.PORT) || 3005;
+  const port = Number(process.env.PORT) || 3004;
   const app = await NestFactory.create(AppModule);
 
   // Habilitar CORS
@@ -20,29 +20,11 @@ async function bootstrap() {
     },
   }));
 
-  // Configuracion de Swagger
-  const config = new DocumentBuilder()
-    .setTitle('Gestion Deportiva API')
-    .setDescription('API para gestionar competencias deportivas universitarias')
-    .setVersion('1.0')
-    .addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        name: 'JWT',
-        description: 'Ingrese el token JWT',
-        in: 'header',
-      },
-      'JWT-auth',
-    )
-    .build();
-
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document);
+  app.setGlobalPrefix('api');
+  setupSwagger(app);
 
   await app.listen(port);
-  console.log(`Aplicacion corriendo en: http://localhost:${port}`);
-  console.log(`Swagger disponible en: http://localhost:${port}/api`);
+  console.log(`Aplicacion corriendo en: http://localhost:${port}/api`);
+  console.log(`Swagger disponible en: http://localhost:${port}/api/docs`);
 }
 bootstrap();

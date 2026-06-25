@@ -10,7 +10,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(90deg, var(--color-cyan) 0%, var(--color-white) 10%, var(--color-white) 90%, rgba(254,192,0,0.06) 100%)', color: 'var(--color-navy)' }}>
+    <div className="min-h-screen bg-white text-[var(--color-navy)]">
       <Header onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <div className="flex min-h-[calc(100vh-4rem)] overflow-hidden">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />

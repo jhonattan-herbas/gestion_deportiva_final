@@ -26,10 +26,16 @@
 }
 
 .bg-white,
-.bg-gray-50,
-.bg-slate-50,
-.bg-gray-100 {
+.bg-slate-50 {
   background: var(--color-white) !important;
+}
+
+.bg-gray-50 {
+  background: rgba(0, 157, 205, 0.055) !important;
+}
+
+.bg-gray-100 {
+  background: rgba(254, 192, 0, 0.16) !important;
 }
 
 .bg-gray-950 {
@@ -39,11 +45,50 @@
 
 .border-gray-200,
 .border-slate-200 {
-  border-color: rgba(0,0,0,0.06) !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
 }
 
 .bg-slate-100 {
-  background: rgba(0,157,205,0.03) !important;
+  background: rgba(0, 157, 205, 0.08) !important;
+}
+
+.bg-blue-50,
+.bg-sky-50,
+.bg-indigo-50 {
+  background: rgba(0, 157, 205, 0.1) !important;
+}
+
+.text-blue-700,
+.text-sky-700,
+.text-indigo-700 {
+  color: var(--color-cyan) !important;
+}
+
+.border-blue-100,
+.border-sky-100,
+.border-indigo-100 {
+  border-color: rgba(0, 157, 205, 0.28) !important;
+}
+
+.bg-amber-50,
+.bg-yellow-50 {
+  background: rgba(254, 192, 0, 0.18) !important;
+}
+
+.text-amber-700,
+.text-amber-800,
+.text-yellow-700 {
+  color: var(--color-navy) !important;
+}
+
+.border-amber-100,
+.border-yellow-100 {
+  border-color: rgba(254, 192, 0, 0.45) !important;
+}
+
+::selection {
+  background: var(--color-yellow);
+  color: var(--color-navy);
 }
 
 * {
@@ -69,7 +114,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(0,157,205,0.04);
+  background: rgba(0, 157, 205, 0.04);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -78,7 +123,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0,157,205,0.18);
+  background: rgba(0, 157, 205, 0.18);
 }
 
 /* Loading spinner */
@@ -149,7 +194,7 @@ img {
 
 .reservation-calendar .react-calendar__navigation button:enabled:hover,
 .reservation-calendar .react-calendar__navigation button:enabled:focus {
-  background: rgba(0,157,205,0.08);
+  background: rgba(0, 157, 205, 0.08);
 }
 
 .reservation-calendar .react-calendar__month-view__weekdays {
@@ -171,7 +216,7 @@ img {
 
 .reservation-calendar .react-calendar__tile:enabled:hover,
 .reservation-calendar .react-calendar__tile:enabled:focus {
-  background: rgba(0,157,205,0.06);
+  background: rgba(0, 157, 205, 0.06);
 }
 
 .reservation-calendar .react-calendar__tile--now {

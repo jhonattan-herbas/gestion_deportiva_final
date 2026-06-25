@@ -2,7 +2,7 @@ import axios, { AxiosInstance } from "axios";
 import { ApiResponse, PaginatedResponse } from "@types";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:3005";
+  import.meta.env.VITE_API_URL || "http://localhost:3004/api";
 
 class ApiClient {
   private client: AxiosInstance;
